@@ -1,4 +1,4 @@
-export type CardColor = "green" | "red" | "orange" | "blue" | "grey"
+export type CardColor = "green" | "red" | "orange" | "blue" | "indigo" | "grey"
 
 export interface Notification {
   title: string
@@ -174,7 +174,7 @@ export function buildUserMessageNotification(input: SessionNotificationInput & {
   return {
     title: headline(input.sessionTitle, "用户"),
     body: input.text?.trim() ?? "",
-    color: "blue",
+    color: "indigo",
   }
 }
 

@@ -155,6 +155,7 @@ describe("通知内容", () => {
     const user = buildUserMessageNotification({ sessionTitle: "会话", text: "你好" })
     expect(user.title).toBe("[OpenCode] - 会话 - 用户")
     expect(user.body).toBe("你好")
+    expect(user.color).toBe("indigo")
   })
 
   test("纯状态事件没有正文", () => {
