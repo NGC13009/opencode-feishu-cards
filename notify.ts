@@ -30,6 +30,7 @@ export interface NotifierEvent {
 export interface SessionInfoLike {
   parentID?: string
   title?: string
+  agent?: string
 }
 
 export interface NotifierDeps {
@@ -81,9 +82,27 @@ function createSeen(limit = 512) {
   }
 }
 
+/** 记录已经单独通知过的 plan_exit 调用，用来抑制它同时弹出的 question 表单通知。 */
+function createPending(limit = 64) {
+  const ids = new Set<string>()
+  return {
+    add(id: string): void {
+      ids.add(id)
+      if (ids.size > limit) {
+        const oldest = ids.values().next().value
+        if (oldest !== undefined) ids.delete(oldest)
+      }
+    },
+    take(id: string): boolean {
+      return ids.delete(id)
+    },
+  }
+}
+
 export function createEventHandler(deps: NotifierDeps) {
   const now = deps.now ?? Date.now
   const seen = createSeen()
+  const pendingPlanApprovals = createPending()
   const { config, events } = deps
 
   function sameLocation(event: NotifierEvent): boolean {
@@ -142,6 +161,7 @@ export function createEventHandler(deps: NotifierDeps) {
       sessionTitle: titleOf(info, sessionID) ?? sessionID,
       summary,
       subagent,
+      plan: !subagent && info?.agent === "plan",
     })
     await send({ ...notification, receiverId: config.receiverId, receiverType: config.receiverType }, event.id)
   }
@@ -181,12 +201,17 @@ export function createEventHandler(deps: NotifierDeps) {
   }
 
   async function onForm(event: NotifierEvent): Promise<void> {
-    if (!events.question) return
     const data = isRecord(event.data) ? event.data : {}
     const form = isRecord(data.form) ? data.form : {}
     const metadata = isRecord(form.metadata) ? form.metadata : {}
     if (metadata.kind !== "question") return
 
+    // plan_exit 的审批表单也会带 kind=question，但它已经由 plan_exit 事件单独通知过了。
+    const tool = isRecord(metadata.tool) ? metadata.tool : {}
+    const toolCallID = readString(tool, "id")
+    if (toolCallID && pendingPlanApprovals.take(toolCallID)) return
+
+    if (!events.question) return
     const sessionID = readString(form, "sessionID")
     if (!sessionID || sessionID === "global") return
     const info = await readSession(sessionID)
@@ -268,6 +293,9 @@ export function createEventHandler(deps: NotifierDeps) {
     const data = isRecord(event.data) ? event.data : {}
     const sessionID = readString(data, "sessionID")
     if (!sessionID) return
+    const toolCallID = readString(data, "toolCallID")
+    // 先登记再发请求：plan_exit 的审批表单会在工具执行时创建。
+    if (toolCallID) pendingPlanApprovals.add(toolCallID)
     const info = await readSession(sessionID)
     const notification = buildPlanExitNotification({
       sessionTitle: titleOf(info, null),

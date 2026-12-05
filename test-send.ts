@@ -38,6 +38,7 @@ const notification = buildCompletionNotification({
     `测试时间：${new Date().toLocaleString("zh-CN")}`,
   ].join("\n"),
   subagent: false,
+  plan: false,
 })
 
 try {

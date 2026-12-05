@@ -10,6 +10,7 @@ export interface CompletionInput {
   sessionTitle: string
   summary: string | null
   subagent: boolean
+  plan: boolean
 }
 
 export interface ErrorInput {
@@ -114,9 +115,9 @@ function bulletList(items: readonly string[]): string {
 
 export function buildCompletionNotification(input: CompletionInput): Notification {
   return {
-    title: headline(input.sessionTitle, "完成"),
+    title: headline(input.sessionTitle, input.plan ? "计划完成" : "完成"),
     body: input.summary?.trim() ?? "",
-    color: "green",
+    color: input.plan ? "orange" : "green",
   }
 }
 

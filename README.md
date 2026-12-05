@@ -251,13 +251,13 @@ opencode.jsonc:
 | 事件键 | 对应时机 |
 | :--- | :--- |
 | `permission` | `permission.asked` |
-| `complete` | 主会话 `session.execution.succeeded` |
+| `complete` | 主会话 `session.execution.succeeded`（构建代理为「完成」，规划代理为「计划完成」） |
 | `subagent_complete` | 子代理 `session.execution.succeeded` |
 | `error` | `session.execution.failed` |
 | `question` | `form.created` 且 `metadata.kind` 为 `question` |
 | `interrupted` | `session.execution.interrupted`，原因为非 `user` |
 | `user_cancelled` | `session.execution.interrupted`，原因为 `user` |
-| `plan_exit` | `plan_exit` 工具调用前 |
+| `plan_exit` | `plan_exit` 工具调用前（规划代理请求切换到构建） |
 | `session_started` | 主会话 `session.created` |
 | `user_message` | 主会话 `session.inbox.enqueued` 的用户消息 |
 | `client_connected` | 插件加载时 |
@@ -283,7 +283,9 @@ TUI 的开关是总开关：关闭后，无论 `feishu-notify.json` 中启用了
 [OpenCode] - 会话名称 - 消息来源
 ```
 
-消息来源是本次通知的类型：`完成`、`出错`、`子代理出错`、`授权`、`询问`、`中断`、`取消`、`计划`、`开始`、`用户`、`已连接`。没有会话名称时省略中间部分，例如 `[OpenCode] - 已连接`。
+消息来源是本次通知的类型：`完成`、`计划完成`、`出错`、`子代理出错`、`授权`、`询问`、`中断`、`取消`、`计划`、`开始`、`用户`、`已连接`。没有会话名称时省略中间部分，例如 `[OpenCode] - 已连接`。
+
+完成通知会区分执行代理：构建代理结束为绿色「完成」，规划代理结束为橙色「计划完成」。规划代理请求切换到构建时（`plan_exit`）会单独发送橙色「计划」，此时它弹出的审批表单不会重复触发「询问」通知。
 
 正文只放该事件的内容，不再重复状态标题。插件使用飞书 **Card JSON 2.0** 的 `markdown` 组件，因此支持标题、列表、表格、行内代码和围栏代码块。任务完成时，正文取自最后一条包含正文的 assistant 消息；出错、授权和询问事件会分别给出错误信息、操作与资源、问题与选项；用户消息则是用户发来的原文。开始、计划、已连接等没有内容的事件只显示标题栏。
 

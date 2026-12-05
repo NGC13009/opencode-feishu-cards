@@ -94,10 +94,23 @@ describe("通知内容", () => {
       sessionTitle: "修复登录",
       summary: "已修复并补充测试",
       subagent: false,
+      plan: false,
     })
     expect(notification.title).toBe("[OpenCode] - 修复登录 - 完成")
     expect(notification.color).toBe("green")
     expect(notification.body).toBe("已修复并补充测试")
+  })
+
+  test("计划代理完成时使用橙色计划完成通知", () => {
+    const notification = buildCompletionNotification({
+      sessionTitle: "梳理方案",
+      summary: "计划已经整理完毕",
+      subagent: false,
+      plan: true,
+    })
+    expect(notification.title).toBe("[OpenCode] - 梳理方案 - 计划完成")
+    expect(notification.color).toBe("orange")
+    expect(notification.body).toBe("计划已经整理完毕")
   })
 
   test("没有摘要时正文为空", () => {
@@ -105,6 +118,7 @@ describe("通知内容", () => {
       sessionTitle: "子任务",
       summary: null,
       subagent: true,
+      plan: false,
     })
     expect(notification.title).toBe("[OpenCode] - 子任务 - 完成")
     expect(notification.body).toBe("")

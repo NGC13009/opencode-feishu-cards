@@ -61,12 +61,12 @@ export default {
     })
 
     await ctx.tool.hook("execute.before", async (event) => {
-      if (event.tool !== "plan_exit") return
+      if (event.tool !== "plan_exit" || event.agent !== "plan") return
       await handleEvent({
         id: `plan_exit:${event.id}`,
         type: "plan_exit",
         location,
-        data: { sessionID: event.sessionID },
+        data: { sessionID: event.sessionID, toolCallID: event.id },
       })
     })
 

@@ -19,7 +19,7 @@ const location = { directory: "E:/project/demo", workspaceID: "ws1" }
 function setup(options?: {
   config?: Partial<NotifierConfig>
   events?: Partial<EventRules>
-  sessions?: Record<string, { parentID?: string; title?: string }>
+  sessions?: Record<string, { parentID?: string; title?: string; agent?: string }>
   messages?: Record<string, unknown[]>
   failSend?: boolean
   enabled?: boolean
@@ -83,6 +83,53 @@ describe("createEventHandler", () => {
     expect(sent[0].title).toBe("[OpenCode] - 修复登录 - 完成")
     expect(sent[0].body).toBe("已完成修复")
     expect(sent[0].uuid).toBeDefined()
+  })
+
+  test("计划代理完成时使用橙色计划完成通知", async () => {
+    const { handle, sent } = setup({
+      sessions: { ses_main: { title: "梳理方案", agent: "plan" } },
+      messages: {
+        ses_main: [
+          { type: "assistant", agent: "plan", content: [{ type: "text", text: "计划已整理" }] },
+        ],
+      },
+    })
+
+    await handle(successEvent())
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].title).toBe("[OpenCode] - 梳理方案 - 计划完成")
+    expect(sent[0].color).toBe("orange")
+  })
+
+  test("构建代理完成时保持绿色完成通知", async () => {
+    const { handle, sent } = setup({
+      sessions: { ses_main: { title: "实现功能", agent: "build" } },
+      messages: {
+        ses_main: [
+          { type: "assistant", agent: "build", content: [{ type: "text", text: "已实现" }] },
+        ],
+      },
+    })
+
+    await handle(successEvent())
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].title).toBe("[OpenCode] - 实现功能 - 完成")
+    expect(sent[0].color).toBe("green")
+  })
+
+  test("子代理即使 agent 为 plan 也按子代理处理", async () => {
+    const { handle, sent } = setup({
+      events: { subagent_complete: true },
+      sessions: { ses_child: { parentID: "ses_main", title: "子任务", agent: "plan" } },
+    })
+
+    await handle(successEvent("ses_child"))
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].title).toBe("[OpenCode] - 子任务 - 完成")
+    expect(sent[0].color).toBe("green")
   })
 
   test("默认跳过子代理完成通知", async () => {
@@ -292,5 +339,66 @@ describe("createEventHandler", () => {
     expect(sent).toHaveLength(2)
     expect(sent[0].title).toBe("[OpenCode] - 会话 - 计划")
     expect(sent[1].title).toBe("[OpenCode] - 已连接")
+  })
+
+  test("plan_exit 的审批表单不再重复发送询问通知", async () => {
+    const { handle, sent } = setup({ sessions: { ses_main: { title: "规划" } } })
+
+    await handle(event("plan_exit", { sessionID: "ses_main", toolCallID: "call_plan_1" }))
+    expect(sent).toHaveLength(1)
+    expect(sent[0].title).toBe("[OpenCode] - 规划 - 计划")
+
+    await handle(event("form.created", {
+      form: {
+        id: "frm_plan",
+        sessionID: "ses_main",
+        title: "Plan approval",
+        metadata: { kind: "question", tool: { messageID: "msg_1", id: "call_plan_1" } },
+        fields: [{ key: "approval", title: "Build", options: [{ value: "approve", label: "Approve" }] }],
+      },
+    }))
+
+    expect(sent).toHaveLength(1)
+  })
+
+  test("普通询问表单不受 plan_exit 去重影响", async () => {
+    const { handle, sent } = setup({ sessions: { ses_main: { title: "会话" } } })
+
+    await handle(event("plan_exit", { sessionID: "ses_main", toolCallID: "call_plan_2" }))
+    await handle(event("form.created", {
+      form: {
+        id: "frm_question",
+        sessionID: "ses_main",
+        title: "Questions",
+        metadata: { kind: "question", tool: { messageID: "msg_2", id: "call_question_2" } },
+        fields: [{ key: "q0", title: "选择", options: [{ value: "a", label: "A" }] }],
+      },
+    }))
+
+    expect(sent).toHaveLength(2)
+    expect(sent[1].title).toBe("[OpenCode] - 会话 - 询问")
+  })
+
+  test("关闭 plan_exit 时审批表单仍按询问通知", async () => {
+    const { handle, sent } = setup({
+      events: { plan_exit: false, question: true },
+      sessions: { ses_main: { title: "规划" } },
+    })
+
+    await handle(event("plan_exit", { sessionID: "ses_main", toolCallID: "call_plan_3" }))
+    expect(sent).toHaveLength(0)
+
+    await handle(event("form.created", {
+      form: {
+        id: "frm_plan",
+        sessionID: "ses_main",
+        title: "Plan approval",
+        metadata: { kind: "question", tool: { messageID: "msg_3", id: "call_plan_3" } },
+        fields: [{ key: "approval", title: "Build", options: [{ value: "approve", label: "Approve" }] }],
+      },
+    }))
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].title).toBe("[OpenCode] - 规划 - 询问")
   })
 })

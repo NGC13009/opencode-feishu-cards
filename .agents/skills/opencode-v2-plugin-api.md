@@ -50,7 +50,16 @@ const messages = await ctx.session.context({ sessionID }) // 消息数组
 ```
 
 消息形状：user 消息为 `{ type: "user", time: { created }, text }`；assistant 消息为
-`{ type: "assistant", content: [{ type: "text", text }, { type: "tool", ... }] }`。
+`{ type: "assistant", agent, content: [{ type: "text", text }, { type: "tool", ... }] }`。
+
+## 计划与构建的区分
+
+- `session.execution.succeeded` 的 `data` 只有 `sessionID`，本身不区分 agent。
+- 判断本轮是规划还是构建：`ctx.session.get({ sessionID })` 返回的 `Session.Info.agent`（内置规划代理为 `"plan"`，构建为 `"build"`）；assistant 消息上也带 `agent` 字段，可作为兜底。
+- 内置 `plan_exit` 工具由 OpenCode 的 Plan 插件注册：
+  - `ctx.tool.hook("execute.before")` 中 `event.tool === "plan_exit"`、`event.agent === "plan"`。
+  - 它通过 `forms.ask({ metadata: { kind: "question", tool: { messageID, id } } })` 弹出审批表单，`metadata.kind` 为 `question`。
+  - 普通 `question` 工具使用完全相同的 metadata 结构，不能靠字段有无区分；要抑制重复通知，需用工具调用 ID（`event.id` 对应 `metadata.tool.id`）去重。
 
 ## 类型查询
 
