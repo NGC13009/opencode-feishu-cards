@@ -35,4 +35,18 @@ describe("通知状态", () => {
     writeFileSync(statePath(), "{not json", "utf8")
     expect(readNotifyState()).toEqual({ enabled: true })
   })
+
+  test("默认状态文件位于配置目录", () => {
+    const configHome = mkdtempSync(join(tmpdir(), "feishu-notify-config-"))
+    const previous = process.env.XDG_CONFIG_HOME
+    delete process.env.FEISHU_NOTIFY_STATE_PATH
+    process.env.XDG_CONFIG_HOME = configHome
+    try {
+      expect(statePath()).toBe(join(configHome, "opencode", "feishu-notify-state.json"))
+    } finally {
+      if (previous === undefined) delete process.env.XDG_CONFIG_HOME
+      else process.env.XDG_CONFIG_HOME = previous
+      rmSync(configHome, { recursive: true, force: true })
+    }
+  })
 })

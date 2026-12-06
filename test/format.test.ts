@@ -155,7 +155,7 @@ describe("通知内容", () => {
     const user = buildUserMessageNotification({ sessionTitle: "会话", text: "你好" })
     expect(user.title).toBe("[OpenCode] - 会话 - 用户")
     expect(user.body).toBe("你好")
-    expect(user.color).toBe("indigo")
+    expect(user.color).toBe("grey")
   })
 
   test("纯状态事件没有正文", () => {
@@ -166,13 +166,16 @@ describe("通知内容", () => {
     const connected = buildConnectedNotification()
     expect(connected.title).toBe("[OpenCode] - 已连接")
     expect(connected.body).toBe("")
+    expect(connected.color).toBe("turquoise")
 
     const cancelled = buildInterruptedNotification({ sessionTitle: "会话", reason: "user", cancelled: true })
     expect(cancelled.title).toBe("[OpenCode] - 会话 - 取消")
     expect(cancelled.body).toBe("")
+    expect(cancelled.color).toBe("carmine")
 
     const interrupted = buildInterruptedNotification({ sessionTitle: "会话", reason: "shutdown", cancelled: false })
     expect(interrupted.title).toBe("[OpenCode] - 会话 - 中断")
     expect(interrupted.body).toBe("原因：shutdown")
+    expect(interrupted.color).toBe("carmine")
   })
 })

@@ -2,6 +2,11 @@
 
 本插件遵循 [语义化版本](https://semver.org/lang/zh-CN/)，版本号以 `package.json` 的 `version` 为唯一来源。
 
+## 1.0.5 - 2026-12-06
+
+- 变更：通知开关状态改存到 `~/.config/opencode/feishu-notify-state.json`，与事件规则放在同一目录；不再读取 `~/.local/share/opencode/feishu-notify-state.json`。
+- 变更：用户消息卡片标题改为灰色（`grey`）；取消与中断改为深红（`carmine`），已连接改为青色（`turquoise`），避免与用户消息混淆。
+
 ## 1.0.4 - 2026-12-06
 
 - 变更：用户消息通知的卡片标题色改为靛蓝色（`indigo`），与询问、开始等蓝色通知区分。

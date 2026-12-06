@@ -93,6 +93,6 @@ https://unpkg.com/@opencode/client@2.3.2/?meta
 - TUI 入口：`import { Plugin } from "@opencode/plugin/tui"`，`Plugin.define({ id, setup(context) })`。
 - 侧栏插槽：`context.ui.slot({ append: "sidebar.content", render })`；鼠标点击用 OpenTUI 的 `onMouseDown`。
 - 斜杠指令：`context.keymap.layer(() => ({ mode: "global", commands: [{ id, slash: { name, arguments: true }, run }] }))`。
-- 状态通过 `~/.local/share/opencode/feishu-notify-state.json` 在 server 与 TUI 之间共享；server 每次通知前读取。
+- 状态通过 `~/.config/opencode/feishu-notify-state.json` 在 server 与 TUI 之间共享；server 每次通知前读取。
 - 事件规则放在 `~/.config/opencode/feishu-notify.json`，结构与 tray 的 `opencode-notifier.json` 一致，读取时兼容布尔值和 `{ notification }`。
 - 本地 TUI 测试：`bun -e 'import("./tui.tsx")...'` 必须在项目目录执行，才能读到 tsconfig 的 `jsxImportSource`。

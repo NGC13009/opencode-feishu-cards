@@ -1,4 +1,4 @@
-export type CardColor = "green" | "red" | "orange" | "blue" | "indigo" | "grey"
+export type CardColor = "green" | "red" | "orange" | "blue" | "carmine" | "turquoise" | "grey"
 
 export interface Notification {
   title: string
@@ -174,7 +174,7 @@ export function buildUserMessageNotification(input: SessionNotificationInput & {
   return {
     title: headline(input.sessionTitle, "用户"),
     body: input.text?.trim() ?? "",
-    color: "indigo",
+    color: "grey",
   }
 }
 
@@ -182,7 +182,7 @@ export function buildInterruptedNotification(input: SessionNotificationInput & {
   return {
     title: headline(input.sessionTitle, input.cancelled ? "取消" : "中断"),
     body: input.cancelled ? "" : `原因：${input.reason}`,
-    color: "grey",
+    color: "carmine",
   }
 }
 
@@ -198,6 +198,6 @@ export function buildConnectedNotification(): Notification {
   return {
     title: headline(null, "已连接"),
     body: "",
-    color: "grey",
+    color: "turquoise",
   }
 }
